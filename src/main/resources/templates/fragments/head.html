@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:fragment="head(pageTitle, pageDescription)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${pageTitle} + ' — Public Issue Portal'">Public Issue Portal</title>
+  <meta name="description" th:content="${pageDescription}">
+
+  <!-- Prevent flash of wrong theme (runs before render) -->
+  <script>
+    (function () {
+      const saved = localStorage.getItem('pip-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', isDark);
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            base:    '#0e0f11',
+            surface: '#161820',
+            elevated:'#1e2028',
+            card:    '#252830',
+          },
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            mono: ['"DM Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Shared component styles (processed by Tailwind's play CDN) -->
+  <style type="text/tailwindcss">
+    /* ── Badges ── */
+    .badge { @apply inline-flex items-center px-2.5 py-0.5 text-[11px] font-mono font-medium uppercase tracking-wider rounded-full; }
+    .status-open       { @apply bg-blue-500/10 text-blue-500 ring-1 ring-blue-500/40; }
+    .status-inprogress { @apply bg-amber-500/10 text-amber-500 ring-1 ring-amber-500/40; }
+    .status-resolved   { @apply bg-green-500/10 text-green-500 ring-1 ring-green-500/40; }
+    .status-closed     { @apply bg-gray-500/10 text-gray-500 ring-1 ring-gray-500/40; }
+    .priority-low    { @apply bg-slate-500/10 text-slate-400; }
+    .priority-medium { @apply bg-blue-500/10  text-blue-400; }
+    .priority-high   { @apply bg-orange-500/10 text-orange-400; }
+    .priority-urgent { @apply bg-red-500/10   text-red-500; }
+
+    /* ── Buttons ── */
+    .btn { @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 cursor-pointer no-underline; }
+    .btn-primary   { @apply bg-amber-500 hover:bg-amber-400 text-slate-900 hover:-translate-y-px hover:shadow-lg hover:shadow-amber-500/30; }
+    .btn-secondary { @apply bg-white dark:bg-elevated border border-slate-200 dark:border-white/10 text-slate-700 dark:text-gray-200 hover:border-amber-500 dark:hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-400; }
+    .btn-ghost     { @apply bg-transparent border border-slate-200 dark:border-white/10 text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-100 hover:border-slate-300 dark:hover:border-white/20; }
+    .btn-danger    { @apply bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500/20; }
+    .btn-resolve   { @apply bg-green-500 hover:bg-green-400 text-white; }
+    .btn-lg { @apply px-6 py-3 text-base rounded-xl; }
+    .btn-sm { @apply px-3 py-1.5 text-xs rounded-md; }
+
+    /* ── Forms ── */
+    .form-group { @apply flex flex-col gap-1.5 mb-5; }
+    .form-label { @apply text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-gray-500; }
+    .form-error { @apply text-xs text-red-500 mt-0.5; }
+    .form-hint  { @apply text-xs text-slate-400 dark:text-gray-600; }
+    .form-control {
+      @apply w-full bg-white dark:bg-surface border border-slate-300 dark:border-white/[0.12] rounded-lg px-3.5 py-2.5
+             text-slate-900 dark:text-gray-100 placeholder:text-slate-400 dark:placeholder:text-gray-600
+             outline-none transition-all;
+    }
+    .form-control:focus {
+      @apply border-amber-500 dark:border-amber-400 ring-2 ring-amber-500/15 dark:ring-amber-400/10;
+    }
+
+    /* ── Cards ── */
+    .card { @apply bg-white dark:bg-card border border-slate-200 dark:border-white/[0.07] rounded-2xl p-7; }
+
+    /* ── Alerts ── */
+    .alert { @apply px-4 py-3 rounded-lg text-sm mb-5 border-l-4; }
+    .alert-success { @apply bg-green-500/10 text-green-700 dark:text-green-400 border-green-500; }
+    .alert-error   { @apply bg-red-500/10 text-red-700 dark:text-red-400 border-red-500; }
+    .alert-info    { @apply bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500; }
+
+    /* ── Tables ── */
+    .data-table { @apply w-full border-collapse text-sm; }
+    .data-table th { @apply text-left py-3 px-4 text-xs uppercase tracking-widest text-slate-500 dark:text-gray-500 border-b border-slate-100 dark:border-white/[0.07] whitespace-nowrap; }
+    .data-table td { @apply py-3.5 px-4 border-b border-slate-100 dark:border-white/[0.05] text-slate-600 dark:text-gray-400 align-middle; }
+    .data-table tbody tr:hover td { @apply bg-slate-50 dark:bg-elevated/60; }
+    .data-table tbody tr:last-child td { @apply border-b-0; }
+
+    /* ── Shared text helpers ── */
+    .issue-id    { @apply font-mono text-amber-600 dark:text-amber-400 text-xs cursor-pointer; }
+    .issue-title { @apply text-slate-900 dark:text-gray-100 font-semibold hover:text-amber-600 dark:hover:text-amber-400 transition-colors no-underline; }
+    .section-label { @apply font-mono text-xs uppercase tracking-widest text-amber-600 dark:text-amber-400; }
+
+    /* ── Stat cards ── */
+    .stat-card  { @apply bg-white dark:bg-card border border-slate-200 dark:border-white/[0.07] rounded-xl p-6 flex flex-col gap-2 transition-all duration-200 hover:border-amber-500/50 dark:hover:border-amber-400/50 hover:-translate-y-0.5; }
+    .stat-label { @apply text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-gray-500; }
+    .stat-value { @apply text-3xl font-bold font-mono text-slate-900 dark:text-gray-100; }
+
+    /* ── Admin sidebar ── */
+    .sidebar-link { @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-600 dark:text-gray-400 text-sm font-medium hover:bg-slate-100 dark:hover:bg-elevated hover:text-slate-900 dark:hover:text-gray-100 transition-all no-underline; }
+    .sidebar-link.active { @apply text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-400/10; }
+    .sidebar-section { @apply text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-gray-600 px-3 mb-1 mt-5 block; }
+
+    /* ── Misc ── */
+    .page-header { @apply pb-6 border-b border-slate-200 dark:border-white/[0.07] mb-8; }
+    .breadcrumb  { @apply flex items-center gap-2 text-xs text-slate-400 dark:text-gray-600 mb-6; }
+    .breadcrumb a { @apply text-slate-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 no-underline transition-colors; }
+    .meta-row { @apply flex justify-between items-center py-3 border-b border-slate-100 dark:border-white/[0.05] text-sm last:border-0; }
+    .meta-key { @apply text-xs font-semibold uppercase tracking-widest text-slate-400 dark:text-gray-500; }
+    .meta-val { @apply text-slate-800 dark:text-gray-200; }
+    .divider  { @apply border-none border-t border-slate-200 dark:border-white/[0.07] my-6; }
+  </style>
+
+  <!-- Animations (keyframes can't use @apply) -->
+  <link rel="stylesheet" th:href="@{/css/custom.css}">
+</th:block>
+</head>
+</html>

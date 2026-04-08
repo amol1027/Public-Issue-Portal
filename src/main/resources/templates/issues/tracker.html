@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/head :: head(pageTitle='My Issues', pageDescription='Track all your submitted issues')}">
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand"><span class="brand-dot"></span>Public Issue Portal</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/issues" class="active">My Issues</a></li>
+      <li><a href="/issues/submit">Report Issue</a></li>
+      <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/dashboard}">Admin Panel</a></li>
+      <li><a th:href="@{/logout}" class="btn btn-ghost btn-sm">Logout</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <main>
+    <div class="container">
+      <div class="page-header">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem">
+          <div>
+            <h1>My Issues</h1>
+            <p sec:authentication="name">Your submitted reports and their current status</p>
+          </div>
+          <a href="/issues/submit" class="btn btn-primary">+ Report New Issue</a>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div th:if="${#lists.isEmpty(issues)}" class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No issues reported yet</h3>
+        <p style="margin-bottom:1.5rem">You haven't submitted any issues. Be the first to report a problem in your community.</p>
+        <a href="/issues/submit" class="btn btn-primary">Report Your First Issue</a>
+      </div>
+
+      <!-- Issues Table -->
+      <div th:unless="${#lists.isEmpty(issues)}" class="card" style="padding:0; overflow:hidden">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Submitted</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="issue : ${issues}">
+                <td>
+                  <span class="issue-id"
+                        th:text="'#' + ${issue.id}"
+                        th:attr="data-copy='#' + ${issue.id}">#1</span>
+                </td>
+                <td>
+                  <a th:href="@{/issues/{id}(id=${issue.id})}"
+                     class="issue-title"
+                     th:text="${issue.title}">Issue Title</a>
+                </td>
+                <td style="color:var(--text-secondary)" th:text="${issue.category}">Category</td>
+                <td>
+                  <span class="badge" th:classappend="${issue.statusDisplayClass}"
+                        th:text="${issue.status}">OPEN</span>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${issue.priorityDisplayClass}"
+                        th:text="${issue.priority}">MEDIUM</span>
+                </td>
+                <td class="mono" style="font-size:0.8rem; color:var(--text-muted)"
+                    th:text="${#temporals.format(issue.createdAt, 'dd MMM yyyy')}">01 Jan 2026</td>
+                <td>
+                  <a th:href="@{/issues/{id}(id=${issue.id})}"
+                     class="btn btn-ghost btn-sm">View →</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Public Issue Portal</p>
+  </footer>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

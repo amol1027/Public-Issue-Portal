@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle='Create Account', pageDescription='Register to track your issues and receive resolution notifications.')}">
+  <!-- Tailwind CSS + custom config loaded via head fragment -->
+</head>
+<body>
+
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: navbar('register')}"></nav>
+
+<!-- Auth Page Content -->
+<div class="auth-page bg-white dark:bg-base">
+  <div class="auth-box" style="max-width:500px">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2.5 font-sora font-extrabold text-xl text-slate-900 dark:text-gray-100 mb-2">
+        <span class="w-3 h-3 rounded-full bg-amber-500 dark:bg-amber-400 shadow-[0_0_10px_rgba(245,166,35,0.55)]"></span>
+        Public Issue Portal
+      </div>
+      <p class="text-sm text-slate-500 dark:text-gray-500">Create an account to track your issues</p>
+    </div>
+
+    <div class="card shadow-2xl">
+      <h2 class="font-sora font-bold text-2xl text-slate-900 dark:text-gray-100 mb-1.5">Create account</h2>
+      <p class="text-sm text-slate-500 dark:text-gray-500 mb-8">Free forever. No spam. Just issue updates.</p>
+
+      <div th:if="${param.success}" class="alert alert-success">
+        🎉 Account created! <a th:href="@{/login}">Sign in to continue</a>.
+      </div>
+
+      <form th:action="@{/register}" th:object="${user}" method="post" autocomplete="on">
+        <div class="form-group">
+          <label for="fullName" class="form-label">Full Name</label>
+          <input type="text"
+                 id="fullName"
+                 th:field="*{fullName}"
+                 class="form-control"
+                 placeholder="Jane Doe"
+                 autocomplete="name"
+                 required>
+          <span th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email"
+                 id="email"
+                 th:field="*{email}"
+                 class="form-control"
+                 placeholder="you@example.com"
+                 autocomplete="email"
+                 required>
+          <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="form-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input type="password"
+                 id="password"
+                 th:field="*{password}"
+                 class="form-control"
+                 placeholder="At least 8 characters"
+                 autocomplete="new-password"
+                 required>
+          <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="form-error"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full justify-center mt-2">Create Account →</button>
+      </form>
+
+      <div class="text-center mt-6 text-sm text-slate-500 dark:text-gray-500">
+        Already registered? <a th:href="@{/login}" class="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 no-underline">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

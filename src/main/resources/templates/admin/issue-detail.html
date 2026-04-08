@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle=${#strings.concat('Issue #', issue.id, ' — Admin')}, pageDescription='Admin view of issue details')}">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    .admin-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1rem;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    .sidebar-label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); padding:0 0.75rem; margin-bottom:0.5rem; margin-top:1.25rem; }
+    .sidebar-link { display:flex; align-items:center; gap:0.75rem; padding:0.6rem 0.75rem; border-radius:var(--radius-sm); color:var(--text-secondary); font-size:0.9rem; font-weight:500; transition:all 0.15s; text-decoration:none; }
+    .sidebar-link:hover,
+    .sidebar-link.active { background:var(--bg-elevated); color:var(--text-primary); }
+    .sidebar-link.active { color:var(--amber); }
+    .admin-main { padding: 2rem; overflow-y: auto; }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display:none; } }
+
+    .issue-description { font-size:0.92rem; color:var(--text-secondary); line-height:1.75; white-space:pre-wrap; }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+    .meta-row:last-child { border-bottom:none; }
+    .meta-row .key { color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; letter-spacing:0.07em; }
+
+    .resolve-zone {
+      background: rgba(34, 197, 94, 0.05);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+    .resolve-zone h4 { color: #22c55e; font-size:0.9rem; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/admin/dashboard" class="nav-brand"><span class="brand-dot"></span>Portal Admin</a>
+    <ul class="nav-links">
+      <li><a href="/admin/issues" class="btn btn-ghost btn-sm">← All Issues</a></li>
+      <li><a th:href="@{/logout}" class="btn btn-ghost btn-sm">Logout</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <a href="/admin/dashboard" class="sidebar-link"><span>📊</span> Dashboard</a>
+    <a href="/admin/issues" class="sidebar-link active"><span>🗂️</span> All Issues</a>
+    <div class="sidebar-label">Filters</div>
+    <a href="/admin/issues?status=OPEN" class="sidebar-link"><span>🔵</span> Open</a>
+    <a href="/admin/issues?status=IN_PROGRESS" class="sidebar-link"><span>🟡</span> In Progress</a>
+    <a href="/admin/issues?status=RESOLVED" class="sidebar-link"><span>🟢</span> Resolved</a>
+    <a href="/admin/issues?status=CLOSED" class="sidebar-link"><span>⚫</span> Closed</a>
+    <div class="sidebar-label">System</div>
+    <a href="/logout" class="sidebar-link"><span>🚪</span> Logout</a>
+  </aside>
+
+  <div class="admin-main">
+
+    <!-- Flash Message -->
+    <div th:if="${successMsg}" class="alert alert-success alert-auto-dismiss" th:text="${successMsg}"></div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="/admin/dashboard">Dashboard</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="/admin/issues">All Issues</a>
+      <span class="breadcrumb-sep">›</span>
+      <span th:text="'Issue #' + ${issue.id}">Issue #</span>
+    </div>
+
+    <!-- Issue Header -->
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.75rem">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem">
+          <span class="mono" style="color:var(--amber); font-size:0.85rem"
+                th:text="'#' + ${issue.id}"
+                th:attr="data-copy='#' + ${issue.id}">#1</span>
+          <span class="badge" th:classappend="${issue.statusDisplayClass}" th:text="${issue.status}">OPEN</span>
+          <span class="badge" th:classappend="${issue.priorityDisplayClass}" th:text="${issue.priority}">MEDIUM</span>
+        </div>
+        <h1 style="font-size:1.4rem" th:text="${issue.title}">Issue Title</h1>
+        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:0.4rem"
+             th:text="'Submitted ' + ${#temporals.format(issue.createdAt, 'dd MMM yyyy, HH:mm')}">Date</div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+
+      <!-- LEFT: Issue content -->
+      <div>
+        <!-- Description Card -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-header">
+            <h3>Issue Description</h3>
+            <span class="mono" style="font-size:0.75rem; color:var(--text-muted); background:var(--bg-surface); padding:0.2rem 0.6rem; border-radius:4px"
+                  th:text="${issue.category}">Category</span>
+          </div>
+          <p class="issue-description" th:text="${issue.description}">Description</p>
+
+          <div th:if="${issue.location}" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border)">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:0.35rem">📍 Location</div>
+            <div style="color:var(--text-primary); font-size:0.9rem" th:text="${issue.location}">Location</div>
+          </div>
+          <div th:if="${issue.contactEmail}" style="margin-top:0.75rem">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:0.35rem">📧 Contact</div>
+            <div style="color:var(--text-primary); font-size:0.9rem; font-family:var(--font-mono)" th:text="${issue.contactEmail}">email</div>
+          </div>
+        </div>
+
+        <!-- Triage Form -->
+        <div class="card" style="margin-bottom:1rem">
+          <h3 style="margin-bottom:1.25rem">Triage &amp; Assign</h3>
+          <form th:action="@{/admin/issues/{id}/update(id=${issue.id})}" th:object="${updateDto}" method="post">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem">
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-control" name="status">
+                  <option value="">— keep current —</option>
+                  <option th:each="s : ${statuses}"
+                          th:value="${s}"
+                          th:text="${s}"
+                          th:selected="${issue.status == s}">STATUS</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Priority</label>
+                <select class="form-control" name="priority">
+                  <option value="">— keep current —</option>
+                  <option th:each="p : ${priorities}"
+                          th:value="${p}"
+                          th:text="${p}"
+                          th:selected="${issue.priority == p}">PRIORITY</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign To</label>
+              <input type="text" name="assignedTo" class="form-control"
+                     th:value="${issue.assignedTo}"
+                     placeholder="Officer name or department">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Internal Note</label>
+              <textarea name="resolutionNote" class="form-control" rows="3"
+                        placeholder="Add a note visible to the user when resolved..."
+                        th:text="${issue.resolutionNote}"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+
+        <!-- Resolve & Notify -->
+        <div class="resolve-zone">
+          <h4>✓ Mark as Resolved &amp; Notify</h4>
+          <p style="font-size:0.83rem; color:var(--text-secondary); margin-bottom:1rem">
+            This will set the status to RESOLVED and send an email notification to the submitter (if contact info is available).
+          </p>
+          <form th:action="@{/admin/issues/{id}/resolve(id=${issue.id})}" method="post">
+            <div class="form-group">
+              <label class="form-label">Resolution Note <span style="color:#ef4444">*</span></label>
+              <textarea name="resolutionNote" class="form-control" rows="3"
+                        placeholder="Describe how this issue was resolved..."
+                        th:text="${issue.resolutionNote}"
+                        required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"
+                    data-confirm="Resolve this issue and send notification?"
+                    style="background:#22c55e; color:#0a1a0a">
+              ✓ Resolve &amp; Notify
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- RIGHT: Meta sidebar -->
+      <div>
+        <div class="card">
+          <h3 style="margin-bottom:1rem; font-size:0.95rem">Issue Metadata</h3>
+          <div class="meta-row">
+            <span class="key">Status</span>
+            <span class="badge" th:classappend="${issue.statusDisplayClass}" th:text="${issue.status}">OPEN</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Priority</span>
+            <span class="badge" th:classappend="${issue.priorityDisplayClass}" th:text="${issue.priority}">MED</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Category</span>
+            <span style="font-size:0.85rem" th:text="${issue.category}">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Assigned To</span>
+            <span style="font-size:0.85rem; color:var(--text-primary)"
+                  th:text="${issue.assignedTo != null ? issue.assignedTo : 'Unassigned'}">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Submitted By</span>
+            <span style="font-size:0.82rem; font-family:var(--font-mono)"
+                  th:text="${issue.submittedBy != null ? issue.submittedBy.email : 'Anonymous'}">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Created</span>
+            <span style="font-size:0.8rem; font-family:var(--font-mono)"
+                  th:text="${#temporals.format(issue.createdAt, 'dd MMM yyyy')}">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="key">Updated</span>
+            <span style="font-size:0.8rem; font-family:var(--font-mono)"
+                  th:text="${#temporals.format(issue.updatedAt, 'dd MMM yyyy')}">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

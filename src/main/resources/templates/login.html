@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle='Sign In', pageDescription='Sign in to track your reported issues and receive status updates.')}">
+  <!-- Tailwind CSS + custom config loaded via head fragment -->
+</head>
+<body>
+
+<!-- Navbar -->
+<nav th:replace="~{fragments/navbar :: navbar('login')}"></nav>
+
+<!-- Auth Page Content -->
+<div class="auth-page bg-white dark:bg-base">
+  <div class="auth-box">
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center gap-2.5 font-sora font-extrabold text-xl text-slate-900 dark:text-gray-100 mb-2">
+        <span class="w-3 h-3 rounded-full bg-amber-500 dark:bg-amber-400 shadow-[0_0_10px_rgba(245,166,35,0.55)]"></span>
+        Public Issue Portal
+      </div>
+      <p class="text-sm text-slate-500 dark:text-gray-500">Sign in to track your reported issues</p>
+    </div>
+
+    <div class="card shadow-2xl">
+      <h2 class="font-sora font-bold text-2xl text-slate-900 dark:text-gray-100 mb-1.5">Welcome back</h2>
+      <p class="text-sm text-slate-500 dark:text-gray-500 mb-8">Enter your credentials to access your dashboard</p>
+
+      <div th:if="${param.error}" class="alert alert-error">
+        Invalid email or password. Please try again.
+      </div>
+      <div th:if="${param.logout}" class="alert alert-success">
+        You have been logged out successfully.
+      </div>
+
+      <form th:action="@{/login}" method="post" autocomplete="on">
+        <div class="form-group">
+          <label for="username" class="form-label">Email Address</label>
+          <input type="email"
+                 id="username"
+                 name="username"
+                 class="form-control"
+                 placeholder="you@example.com"
+                 autocomplete="email"
+                 required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input type="password"
+                 id="password"
+                 name="password"
+                 class="form-control"
+                 placeholder="••••••••"
+                 autocomplete="current-password"
+                 required>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full justify-center mt-2">Sign In →</button>
+      </form>
+
+      <div class="text-center mt-6 text-sm text-slate-500 dark:text-gray-500">
+        Don't have an account? <a th:href="@{/register}" class="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 no-underline">Create one</a>
+      </div>
+
+      <div class="flex items-center gap-4 my-5 text-xs text-slate-400 dark:text-gray-500">
+        <span class="flex-1 h-px bg-slate-200 dark:bg-white/[0.07]"></span>
+        or
+        <span class="flex-1 h-px bg-slate-200 dark:bg-white/[0.07]"></span>
+      </div>
+
+      <div class="text-center text-sm text-slate-500 dark:text-gray-500">
+        <a th:href="@{/issues/submit}" class="text-amber-600 dark:text-amber-500 hover:text-amber-700 dark:hover:text-amber-400 no-underline">Report an issue without an account →</a>
+      </div>
+    </div>
+
+    <!-- Admin hint -->
+    <div class="text-center mt-6 text-xs text-slate-500 dark:text-gray-500">
+      Admin? Use <span class="font-mono text-amber-600 dark:text-amber-500">admin@portal.com</span> to access the admin panel.
+    </div>
+  </div>
+</div>
+
+  <script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+-- Seed default admin user (handled programmatically by DataInitializer.java)
+-- This file is intentionally left empty to avoid BCrypt hash mismatches.

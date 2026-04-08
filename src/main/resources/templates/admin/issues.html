@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle='All Issues — Admin', pageDescription='View and manage all submitted issues')}">
+  <style>
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: calc(100vh - 64px);
+    }
+    .admin-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 2rem 1rem;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+    .sidebar-label { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); padding:0 0.75rem; margin-bottom:0.5rem; margin-top:1.25rem; }
+    .sidebar-link { display:flex; align-items:center; gap:0.75rem; padding:0.6rem 0.75rem; border-radius:var(--radius-sm); color:var(--text-secondary); font-size:0.9rem; font-weight:500; transition:all 0.15s; text-decoration:none; }
+    .sidebar-link:hover, .sidebar-link.active { background:var(--bg-elevated); color:var(--text-primary); }
+    .sidebar-link.active { color:var(--amber); }
+    .admin-main { padding: 2rem; overflow-y: auto; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-label { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-right:0.25rem; }
+    @media (max-width:768px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { display:none; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/admin/dashboard" class="nav-brand"><span class="brand-dot"></span>Portal Admin</a>
+    <ul class="nav-links">
+      <li><a href="/" class="btn btn-ghost btn-sm">Public Site</a></li>
+      <li><a th:href="@{/logout}" class="btn btn-ghost btn-sm">Logout</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="sidebar-label">Navigation</div>
+    <a href="/admin/dashboard" class="sidebar-link"><span>📊</span> Dashboard</a>
+    <a href="/admin/issues" class="sidebar-link active"><span>🗂️</span> All Issues</a>
+    <div class="sidebar-label">Filters</div>
+    <a href="/admin/issues?status=OPEN" class="sidebar-link" th:classappend="${selectedStatus == 'OPEN'} ? 'active'"><span>🔵</span> Open</a>
+    <a href="/admin/issues?status=IN_PROGRESS" class="sidebar-link" th:classappend="${selectedStatus == 'IN_PROGRESS'} ? 'active'"><span>🟡</span> In Progress</a>
+    <a href="/admin/issues?status=RESOLVED" class="sidebar-link" th:classappend="${selectedStatus == 'RESOLVED'} ? 'active'"><span>🟢</span> Resolved</a>
+    <a href="/admin/issues?status=CLOSED" class="sidebar-link" th:classappend="${selectedStatus == 'CLOSED'} ? 'active'"><span>⚫</span> Closed</a>
+    <div class="sidebar-label">System</div>
+    <a href="/logout" class="sidebar-link"><span>🚪</span> Logout</a>
+  </aside>
+
+  <div class="admin-main">
+    <div style="margin-bottom:1.5rem">
+      <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--amber); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:0.4rem">Issue Management</div>
+      <h1 style="font-size:1.6rem">All Issues</h1>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <span class="filter-label">Filter:</span>
+      <a href="/admin/issues" class="btn btn-sm" th:classappend="${selectedStatus == null} ? 'btn-primary' : 'btn-ghost'" data-filter="ALL">All</a>
+      <a th:each="s : ${statuses}"
+         th:href="@{/admin/issues(status=${s})}"
+         class="btn btn-sm"
+         th:classappend="${selectedStatus == s.name()} ? 'btn-primary' : 'btn-ghost'"
+         th:text="${s}">STATUS</a>
+    </div>
+
+    <!-- Issues table -->
+    <div class="card" style="padding:0; overflow:hidden">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Assigned</th>
+              <th>Submitted</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(issues)}">
+              <td colspan="8" style="text-align:center; color:var(--text-muted); padding:2.5rem">
+                No issues found for this filter.
+              </td>
+            </tr>
+            <tr th:each="issue : ${issues}">
+              <td><span class="issue-id" th:text="'#' + ${issue.id}">#1</span></td>
+              <td>
+                <a class="issue-title" th:href="@{/admin/issues/{id}(id=${issue.id})}" th:text="${issue.title}">Title</a>
+              </td>
+              <td style="color:var(--text-secondary); font-size:0.85rem" th:text="${issue.category}">Cat</td>
+              <td><span class="badge" th:classappend="${issue.statusDisplayClass}" th:text="${issue.status}">OPEN</span></td>
+              <td><span class="badge" th:classappend="${issue.priorityDisplayClass}" th:text="${issue.priority}">MED</span></td>
+              <td style="font-size:0.82rem; color:var(--text-muted)" th:text="${issue.assignedTo != null ? issue.assignedTo : '—'}">—</td>
+              <td class="mono" style="font-size:0.78rem; color:var(--text-muted)"
+                  th:text="${#temporals.format(issue.createdAt, 'dd MMM yyyy')}">—</td>
+              <td>
+                <a th:href="@{/admin/issues/{id}(id=${issue.id})}" class="btn btn-ghost btn-sm">Triage →</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+</body>
+</html>

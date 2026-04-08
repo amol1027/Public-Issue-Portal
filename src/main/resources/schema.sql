@@ -1,0 +1,2 @@
+-- Schema is fully managed by Hibernate (ddl-auto=update).
+-- This file intentionally left empty.

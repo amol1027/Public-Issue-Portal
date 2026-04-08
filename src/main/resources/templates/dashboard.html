@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Public Issue Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+    <style>
+        .dashboard-container {
+            max-width: 800px;
+            margin: 100px auto;
+            text-align: center;
+        }
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            color: #fff;
+        }
+        .user-info {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+        .logout-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="dashboard-container">
+        <div class="dashboard-card">
+            <h1>Welcome to Your Dashboard!</h1>
+            
+            <div class="user-info">
+                <p>Hello, <strong th:text="${#authentication.name}">User</strong></p>
+                <p>Role: <span th:text="${#authentication.authorities}">[ROLE_USER]</span></p>
+                <p>You have successfully logged into the Public Issue Portal.</p>
+            </div>
+            
+            <!-- We need a form for logout due to CSRF, but Spring Security by default expects POST or GET depending on configuration. We configured AntPathRequestMatcher in SecurityConfig to allow GET /logout. -->
+            <a th:href="@{/logout}" class="logout-btn">Log Out</a>
+        </div>
+    </div>
+</body>
+</html>

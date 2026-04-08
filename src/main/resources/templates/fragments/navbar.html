@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="navbar(activePage)"
+     class="sticky top-0 z-50 bg-white/90 dark:bg-base/85 backdrop-blur-md border-b border-slate-200 dark:border-white/[0.07] transition-colors duration-200">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+
+    <!-- Brand -->
+    <a href="/" class="flex items-center gap-2.5 font-sora font-extrabold text-[1.05rem] text-slate-900 dark:text-gray-100 no-underline group">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,166,35,0.55)] group-hover:scale-125 transition-transform duration-200"></span>
+      Public Issue Portal
+    </a>
+
+    <!-- Nav links -->
+    <div class="flex items-center gap-0.5">
+
+      <a href="/"
+         class="px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150"
+         th:classappend="${activePage == 'home'}
+           ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-400/10'
+           : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-100 hover:bg-slate-100 dark:hover:bg-elevated'">
+        Home
+      </a>
+
+      <a sec:authorize="isAuthenticated()" th:href="@{/issues/submit}"
+         class="px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150"
+         th:classappend="${activePage == 'submit'}
+           ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-400/10'
+           : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-100 hover:bg-slate-100 dark:hover:bg-elevated'">
+        Report Issue
+      </a>
+
+      <a sec:authorize="isAuthenticated()" th:href="@{/issues}"
+         class="px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150"
+         th:classappend="${activePage == 'issues'}
+           ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-400/10'
+           : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-100 hover:bg-slate-100 dark:hover:bg-elevated'">
+        My Issues
+      </a>
+
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}"
+         class="px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150"
+         th:classappend="${activePage == 'admin'}
+           ? 'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-400/10'
+           : 'text-slate-600 dark:text-gray-400 hover:text-slate-900 dark:hover:text-gray-100 hover:bg-slate-100 dark:hover:bg-elevated'">
+        Admin
+      </a>
+
+      <!-- Divider -->
+      <div class="w-px h-5 bg-slate-200 dark:bg-white/10 mx-2"></div>
+
+      <!-- Theme toggle -->
+      <button id="theme-toggle"
+              onclick="toggleTheme()"
+              title="Toggle light / dark mode"
+              class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 dark:text-gray-400
+                     hover:text-slate-900 dark:hover:text-gray-100 hover:bg-slate-100 dark:hover:bg-elevated
+                     transition-all duration-150">
+        <!-- Icon injected by portal.js -->
+      </button>
+
+      <!-- Auth actions -->
+      <a sec:authorize="!isAuthenticated()" th:href="@{/login}"
+         class="btn btn-ghost btn-sm ml-1">Sign In</a>
+      <a sec:authorize="!isAuthenticated()" th:href="@{/register}"
+         class="btn btn-primary btn-sm ml-1">Register</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/logout}"
+         class="btn btn-ghost btn-sm ml-1">Logout</a>
+    </div>
+  </div>
+</nav>
+</body>
+</html>

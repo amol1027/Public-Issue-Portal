@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(pageTitle='Report an Issue', pageDescription='Submit a public issue report. No account required.')}">
+  <style>
+    .submit-page {
+      min-height: 100vh;
+      background: var(--bg-base);
+      padding-bottom: 4rem;
+    }
+    .submit-hero {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 0;
+    }
+    .submit-hero .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 0.5rem;
+    }
+    .submit-hero h1 { font-size: 1.75rem; }
+    .submit-hero p { color: var(--text-secondary); margin-top: 0.4rem; font-size: 0.9rem; }
+
+    .form-layout {
+      max-width: 720px;
+      margin: 2.5rem auto;
+    }
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+    }
+    .form-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      font-family: var(--font-mono);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.6rem;
+    }
+    .cat-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .cat-btn:hover { border-color: var(--amber-bright); color: var(--text-primary); }
+    .cat-btn input[type="radio"] { display: none; }
+    .cat-btn.selected {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+    .cat-icon { font-size: 1.35rem; }
+    .submit-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .anon-note { font-size: 0.8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body class="submit-page">
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand"><span class="brand-dot"></span>Public Issue Portal</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/issues/submit" class="active">Report Issue</a></li>
+      <li th:if="${#authorization.expression('isAuthenticated()')}">
+        <a th:href="@{/issues}">My Issues</a>
+      </li>
+      <li th:if="${#authorization.expression('isAuthenticated()')}">
+        <a th:href="@{/logout}" class="btn btn-ghost btn-sm">Logout</a>
+      </li>
+      <li th:unless="${#authorization.expression('isAuthenticated()')}">
+        <a th:href="@{/login}" class="btn btn-ghost btn-sm">Sign In</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<div class="submit-hero">
+  <div class="container">
+    <div class="eyebrow">New Report</div>
+    <h1>Report a Public Issue</h1>
+    <p>Describe the issue you've encountered. Be as specific as possible — it helps our team respond faster.</p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="form-layout fade-up">
+
+    <form th:action="@{/issues/submit}" th:object="${issueForm}" method="post" class="form-card" id="issueSubmitForm">
+
+      <!-- Category -->
+      <div class="form-section-title">01 &nbsp;— Select Category</div>
+      <div class="category-grid" style="margin-bottom:1.5rem">
+        <label class="cat-btn" id="cat-roads">
+          <input type="radio" th:field="*{category}" value="Roads &amp; Infrastructure">
+          <span class="cat-icon">🛣️</span>Roads
+        </label>
+        <label class="cat-btn" id="cat-water">
+          <input type="radio" th:field="*{category}" value="Water Supply">
+          <span class="cat-icon">💧</span>Water
+        </label>
+        <label class="cat-btn" id="cat-electricity">
+          <input type="radio" th:field="*{category}" value="Electricity">
+          <span class="cat-icon">⚡</span>Electricity
+        </label>
+        <label class="cat-btn" id="cat-sanitation">
+          <input type="radio" th:field="*{category}" value="Sanitation">
+          <span class="cat-icon">🗑️</span>Sanitation
+        </label>
+        <label class="cat-btn" id="cat-parks">
+          <input type="radio" th:field="*{category}" value="Parks &amp; Public Spaces">
+          <span class="cat-icon">🌳</span>Parks
+        </label>
+        <label class="cat-btn" id="cat-safety">
+          <input type="radio" th:field="*{category}" value="Safety &amp; Security">
+          <span class="cat-icon">🚨</span>Safety
+        </label>
+        <label class="cat-btn" id="cat-noise">
+          <input type="radio" th:field="*{category}" value="Noise Complaint">
+          <span class="cat-icon">📢</span>Noise
+        </label>
+        <label class="cat-btn" id="cat-other">
+          <input type="radio" th:field="*{category}" value="Other">
+          <span class="cat-icon">📌</span>Other
+        </label>
+      </div>
+      <span th:if="${#fields.hasErrors('category')}" th:errors="*{category}" class="form-error" style="display:block;margin-bottom:1rem"></span>
+
+      <!-- Issue Details -->
+      <div class="form-section-title">02 &nbsp;— Issue Details</div>
+
+      <div class="form-group">
+        <label for="title" class="form-label">Issue Title <span style="color:#ef4444">*</span></label>
+        <input type="text" id="title" th:field="*{title}" class="form-control"
+               placeholder="e.g. Large pothole on Main Street near bus stop"
+               maxlength="200" required>
+        <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="form-error"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="description" class="form-label">Description <span style="color:#ef4444">*</span></label>
+        <textarea id="description" th:field="*{description}" class="form-control"
+                  rows="5" maxlength="2000"
+                  placeholder="Provide as much detail as possible: what happened, severity, how long it has existed, impact on the public..." required></textarea>
+        <span th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="form-error"></span>
+      </div>
+
+      <!-- Location & Contact -->
+      <div class="form-section-title">03 &nbsp;— Location &amp; Contact</div>
+
+      <div class="field-row">
+        <div class="form-group">
+          <label for="location" class="form-label">Location / Address</label>
+          <input type="text" id="location" th:field="*{location}" class="form-control"
+                 placeholder="Street, landmark, or area name">
+        </div>
+        <div class="form-group">
+          <label for="contactEmail" class="form-label">Contact Email</label>
+          <input type="email" id="contactEmail" th:field="*{contactEmail}" class="form-control"
+                 placeholder="For status notifications (optional)">
+          <span th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}" class="form-error"></span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="submit-footer">
+        <div class="anon-note">
+          🔒 Your issue will be linked to your account for tracking and notifications.
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+          Submit Issue →
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script th:src="@{/js/portal.js}"></script>
+<script>
+  // Category card selection highlight
+  document.querySelectorAll('.cat-btn input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+      if (radio.checked) radio.closest('.cat-btn').classList.add('selected');
+    });
+    // Restore on load
+    if (radio.checked) radio.closest('.cat-btn').classList.add('selected');
+  });
+</script>
+</body>
+</html>
