@@ -14,6 +14,8 @@ public interface IssueRepository extends JpaRepository<Issue, Long> {
 
     List<Issue> findBySubmittedByOrderByCreatedAtDesc(User user);
 
+    List<Issue> findByAssignedOfficerOrderByCreatedAtDesc(User assignedOfficer);
+
     List<Issue> findByStatusOrderByCreatedAtDesc(IssueStatus status);
 
     List<Issue> findAllByOrderByCreatedAtDesc();

@@ -1,8 +1,8 @@
 package com.example.Public.Issue.Portal.model;
 
 public enum IssueStatus {
-    OPEN,
+    PENDING,
     IN_PROGRESS,
     RESOLVED,
-    CLOSED
+    REJECTED
 }

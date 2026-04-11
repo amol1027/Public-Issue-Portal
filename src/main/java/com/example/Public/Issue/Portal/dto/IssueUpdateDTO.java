@@ -8,6 +8,7 @@ public class IssueUpdateDTO {
     private IssueStatus status;
     private IssuePriority priority;
     private String assignedTo;
+    private Long assignedOfficerId;
     private String resolutionNote;
 
     // Getters and Setters
@@ -19,6 +20,9 @@ public class IssueUpdateDTO {
 
     public String getAssignedTo() { return assignedTo; }
     public void setAssignedTo(String assignedTo) { this.assignedTo = assignedTo; }
+
+    public Long getAssignedOfficerId() { return assignedOfficerId; }
+    public void setAssignedOfficerId(Long assignedOfficerId) { this.assignedOfficerId = assignedOfficerId; }
 
     public String getResolutionNote() { return resolutionNote; }
     public void setResolutionNote(String resolutionNote) { this.resolutionNote = resolutionNote; }

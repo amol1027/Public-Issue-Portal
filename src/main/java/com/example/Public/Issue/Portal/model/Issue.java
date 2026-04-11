@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "issues")
+@Table(name = "complaints")
 public class Issue {
 
     @Id
@@ -17,6 +17,10 @@ public class Issue {
     @Column(nullable = false, length = 100)
     private String category;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private ComplaintCategory categoryRef;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description;
 
@@ -28,7 +32,7 @@ public class Issue {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private IssueStatus status = IssueStatus.OPEN;
+    private IssueStatus status = IssueStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -36,6 +40,13 @@ public class Issue {
 
     @Column(name = "assigned_to", length = 100)
     private String assignedTo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_officer_id")
+    private User assignedOfficer;
+
+    @Column(name = "image_path", length = 255)
+    private String imagePath;
 
     @Column(name = "resolution_note", columnDefinition = "TEXT")
     private String resolutionNote;
@@ -49,6 +60,12 @@ public class Issue {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "complaint", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<Vote> votes = new java.util.ArrayList<>();
+
+    @OneToMany(mappedBy = "complaint", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<ComplaintUpdate> updates = new java.util.ArrayList<>();
 
     @PreUpdate
     public void preUpdate() {
@@ -68,6 +85,9 @@ public class Issue {
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
 
+    public ComplaintCategory getCategoryRef() { return categoryRef; }
+    public void setCategoryRef(ComplaintCategory categoryRef) { this.categoryRef = categoryRef; }
+
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
@@ -86,6 +106,12 @@ public class Issue {
     public String getAssignedTo() { return assignedTo; }
     public void setAssignedTo(String assignedTo) { this.assignedTo = assignedTo; }
 
+    public User getAssignedOfficer() { return assignedOfficer; }
+    public void setAssignedOfficer(User assignedOfficer) { this.assignedOfficer = assignedOfficer; }
+
+    public String getImagePath() { return imagePath; }
+    public void setImagePath(String imagePath) { this.imagePath = imagePath; }
+
     public String getResolutionNote() { return resolutionNote; }
     public void setResolutionNote(String resolutionNote) { this.resolutionNote = resolutionNote; }
 
@@ -98,13 +124,19 @@ public class Issue {
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
+    public java.util.List<Vote> getVotes() { return votes; }
+    public void setVotes(java.util.List<Vote> votes) { this.votes = votes; }
+
+    public java.util.List<ComplaintUpdate> getUpdates() { return updates; }
+    public void setUpdates(java.util.List<ComplaintUpdate> updates) { this.updates = updates; }
+
     // Helper
     public String getStatusDisplayClass() {
         return switch (status) {
-            case OPEN -> "status-open";
+            case PENDING -> "status-pending";
             case IN_PROGRESS -> "status-inprogress";
             case RESOLVED -> "status-resolved";
-            case CLOSED -> "status-closed";
+            case REJECTED -> "status-rejected";
         };
     }
 

@@ -29,7 +29,7 @@ public class UserServiceImpl implements UserService {
         user.setFullName(registerDTO.getFullName());
         user.setEmail(registerDTO.getEmail());
         user.setPassword(passwordEncoder.encode(registerDTO.getPassword()));
-        user.setRole("USER");
+        user.setRole("CITIZEN");
 
         return userRepository.save(user);
     }
